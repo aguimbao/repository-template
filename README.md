@@ -7,20 +7,27 @@ The script stages the source tree in a temporary directory, then walks `reposito
 ## Requirements
 
 - `mise`
+- `curl`
 - `git`
 
 ## Usage
 
 ```bash
-mise install
-mise up
+(
+  # Setup deps
+  D=$(mktemp -d)
+  trap 'mise untrust "${D}/.mise.toml" 2>/dev/null; rm -rf "${D}"; mise prune -y -q' EXIT
+  curl -fsSL https://raw.githubusercontent.com/aguimbao/repository-template/main/.mise.toml -o "${D}/.mise.toml"
+  mise trust "${D}/.mise.toml"
+  mise install -C "${D}"
+  eval "$(mise env -C "${D}" -s bash)"
+
+  # Runs the nushell script
+  nu -c "$(curl -fsSL https://raw.githubusercontent.com/aguimbao/repository-template/main/init.nu)"
+)
 ```
 
-```bash
-nu -c (http get "https://raw.githubusercontent.com/aguimbao/repository-template/main/init.nu")
-```
-
-Review remote scripts before running them. The fetched script clones this repository into a temporary directory, walks its `repository-template/` tree, and removes the temporary directory when the script exits.
+The fetched script clones this repository into a temporary directory, walks its `repository-template/` tree, and removes the temporary directory when the script exits.
 
 ## Template tree
 
