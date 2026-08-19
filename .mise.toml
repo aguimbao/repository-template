@@ -1,0 +1,3 @@
+[tools]
+gh = "latest"
+"aqua:nushell/nushell" = "latest"
